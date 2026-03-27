@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kingzway Eatery | Bar & Lounge</title>
+    
+    <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary: #8B0000; /* Deep Red */
+            --gold: #D4AF37; /* Elegant Gold */
+            --dark: #1A1A1A;
+            --light: #F9F9F9;
+            --white: #FFFFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--light); color: var(--dark); overflow-x: hidden; }
+
+        /* --- NAVBAR --- */
+        nav { background: var(--dark); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .logo { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; border-radius: 50%; } /* Placeholder for your Canva Logo */
+        .cart-icon { color: var(--white); font-size: 24px; position: relative; cursor: pointer; }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background: var(--primary); color: white; font-size: 12px; font-weight: bold; width: 20px; height: 20px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+
+        /* --- HERO SECTION --- */
+        .hero { background: linear-gradient(rgba(26, 26, 26, 0.8), rgba(139, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80') center/cover; height: 40vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--white); padding: 20px; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); margin-bottom: 10px; }
+        .hero p { font-size: 1rem; opacity: 0.9; }
+
+        /* --- SEARCH & FILTERS --- */
+        .controls { padding: 20px; display: flex; flex-direction: column; gap: 15px; max-width: 800px; margin: auto; }
+        .search-bar { width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 30px; font-size: 16px; outline: none; transition: 0.3s; }
+        .search-bar:focus { border-color: var(--primary); }
+        .categories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { padding: 10px 20px; border: none; border-radius: 30px; background: var(--white); color: var(--dark); font-weight: 600; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); white-space: nowrap; transition: 0.3s; }
+        .cat-btn.active, .cat-btn:hover { background: var(--primary); color: var(--white); }
+
+        /* --- MENU GRID --- */
+        .menu-container { padding: 20px; max-width: 1000px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .card { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s; display: flex; flex-direction: column; cursor: pointer; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(139,0,0,0.15); }
+        .card img { width: 100%; height: 150px; object-fit: cover; }
+        .card-body { padding: 15px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-title { font-size: 14px; font-weight: 800; color: var(--dark); margin-bottom: 5px; }
+        .card-desc { font-size: 11px; color: #666; margin-bottom: 10px; line-height: 1.4; flex-grow: 1; }
+        .card-price { font-size: 16px; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+        .add-btn { background: var(--gold); color: var(--dark); border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; transition: 0.3s; }
+        .add-btn:hover { background: #c5a028; }
+
+        /* --- MODAL (POP-UP) --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: flex-end; }
+        .modal-content { background: var(--white); width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 25px; animation: slideUp 0.3s ease-out; position: relative; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; }
+        
+        /* --- CART DRAWER --- */
+        #cartModal .cart-items { max-height: 40vh; overflow-y: auto; margin-bottom: 15px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .cart-total { font-size: 20px; font-weight: 800; display: flex; justify-content: space-between; margin: 15px 0; color: var(--primary); }
+        .checkout-input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .checkout-btn { background: #25D366; color: white; width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
+
+        /* --- FOOTER & ADMIN --- */
+        footer { background: var(--dark); color: #aaa; text-align: center; padding: 30px 20px; margin-top: 40px; }
+        footer h3 { color: var(--gold); margin-bottom: 10px; font-family: 'Playfair Display', serif; }
+        .socials { font-size: 20px; margin: 15px 0; display: flex; justify-content: center; gap: 15px; color: var(--gold); }
+        .admin-link { font-size: 10px; text-decoration: underline; cursor: pointer; margin-top: 20px; display: inline-block; }
+
+        /* --- ADMIN DASHBOARD --- */
+        #adminDashboard { display: none; padding: 20px; max-width: 600px; margin: auto; background: var(--white); border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 20px; border-top: 5px solid var(--gold); }
+        #adminDashboard h2 { color: var(--primary); margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <i class="fas fa-crown"></i> Kingzway
+    </div>
+    <div class="cart-icon" onclick="openCart()">
+        <i class="fas fa-shopping-bag"></i>
+        <div class="cart-badge" id="cartCount">0</div>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>The Royal Taste</h1>
+    <p>Premium Combos, Specials & Swallow</p>
+</section>
+
+<div class="controls">
+    <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search for Jollof, Turkey, Soups..." onkeyup="searchMenu()">
+    <div class="categories" id="catBar">
+        <button class="cat-btn active" onclick="filterMenu('All', this)">All Menu</button>
+        <button class="cat-btn" onclick="filterMenu('Combo Meals', this)">Combo Meals</button>
+        <button class="cat-btn" onclick="filterMenu('Supa & Premium', this)">Supa & Premium</button>
+        <button class="cat-btn" onclick="filterMenu('Swallow', this)">Swallow & Soups</button>
+        <button class="cat-btn" onclick="filterMenu('Extras', this)">Extras</button>
+    </div>
+</div>
+
+<div class="menu-container">
+    <div id="loader" style="text-align:center; padding: 40px; color: var(--primary); font-weight: bold;">Loading Menu...</div>
+    <div class="grid" id="menuGrid"></div>
+</div>
+
+<div class="modal" id="itemModal">
+    <div class="modal-content">
+        <i class="fas fa-times close-modal" onclick="closeModals()"></i>
+        <img id="modalImg" src="" style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:15px;">
+        <h2 id="modalTitle" style="color:var(--dark); margin-bottom:5px;"></h2>
+        <p id="modalDesc" style="color:#666; font-size:13px; margin-bottom:15px;"></p>
+        <h3 id="modalPrice" style="color:var(--primary); margin-bottom:15px;"></h3>
+        <button class="add-btn" id="modalAddBtn" style="background:var(--primary); color:white;">Add to Order</button>
+    </div>
+</div>
+
+<div class="modal" id="cartModal">
+    <div class="modal-content">
+        <i class="fas fa-times close-modal" onclick="closeModals()"></i>
+        <h2 style="margin-bottom: 15px; color: var(--dark);">Your Order</h2>
+        <div class="cart-items" id="cartList"></div>
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotal">₦0</span>
+        </div>
+        <select class="checkout-input" id="tableNum">
+            <option value="">Select Table Number...</option>
+            <option value="Table 1">Table 1</option>
+            <option value="Table 2">Table 2</option>
+            <option value="Table 3">Table 3</option>
+            <option value="Takeaway">Takeaway / Delivery</option>
+        </select>
+        <button class="checkout-btn" onclick="sendOrder()"><i class="fab fa-whatsapp"></i> Order to Kitchen</button>
+    </div>
+</div>
+
+<div id="adminDashboard">
+    <h2>Manager Dashboard</h2>
+    <p style="font-size:12px; color:#666; margin-bottom:15px;">Add new items to the menu instantly.</p>
+    
+    <button id="uploadWidget" class="add-btn" style="margin-bottom:10px;"><i class="fas fa-camera"></i> 1. Upload Dish Photo</button>
+    
+    <input type="text" id="aName" class="checkout-input" placeholder="Dish Name (e.g. Kingzway Jumbo)">
+    <input type="number" id="aPrice" class="checkout-input" placeholder="Price (e.g. 5600)">
+    <input type="text" id="aDesc" class="checkout-input" placeholder="Ingredients (e.g. Rice x Turkey x Salad)">
+    <select id="aCat" class="checkout-input">
+        <option value="Combo Meals">Combo Meals</option>
+        <option value="Supa & Premium">Supa & Premium</option>
+        <option value="Swallow">Swallow</option>
+        <option value="Extras">Extras</option>
+    </select>
+    
+    <button class="checkout-btn" onclick="saveItem()" style="background:var(--dark);"><i class="fas fa-save"></i> 2. Save to Live Menu</button>
+</div>
+
+<footer>
+    <h3>KINGZWAY EATERY</h3>
+    <p>Bar & Lounge • Premium Dining</p>
+    <div class="socials">
+        <i class="fab fa-instagram"></i>
+        <i class="fab fa-facebook"></i>
+        <i class="fab fa-twitter"></i>
+    </div>
+    <p style="font-size: 11px;">123 Kingzway Avenue. Open 24/7.</p>
+    <div class="admin-link" onclick="openAdmin()">Manager Login</div>
+</footer>
+
+<script>
+    // --- THE BRAINS ---
+    const API_URL = "https://sheetdb.io/api/v1/vz4fakey66wzf";
+    const CLOUD_NAME = "Dktworpi8";
+    const UPLOAD_PRESET = "kingzway";
+    const WA_NUMBER = "2348032958122";
+    
+    let menuData = [];
+    let cart = [];
+    let tempImgUrl = "";
+
+    // Fetch Data
+    async function fetchMenu() {
+        try {
+            const res = await fetch(API_URL);
+            menuData = await res.json();
+            document.getElementById('loader').style.display = 'none';
+            renderMenu(menuData);
+        } catch (e) {
+            document.getElementById('loader').innerText = "Failed to load menu. Check connection.";
+        }
+    }
+
+    // Render Grid
+    function renderMenu(items) {
+        const grid = document.getElementById('menuGrid');
+        grid.innerHTML = items.map(item => `
+            <div class="card" onclick="viewItem('${item.name}')">
+                <img src="${item.image}" alt="${item.name}">
+                <div class="card-body">
+                    <div class="card-title">${item.name}</div>
+                    <div class="card-desc">${item.description || ''}</div>
+                    <div class="card-price">₦${Number(item.price).toLocaleString()}</div>
+                    <button class="add-btn" onclick="event.stopPropagation(); addToCart('${item.name}', ${item.price})">+ Add</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Item Pop-up
+    function viewItem(name) {
+        const item = menuData.find(i => i.name === name);
+        document.getElementById('modalImg').src = item.image;
+        document.getElementById('modalTitle').innerText = item.name;
+        document.getElementById('modalDesc').innerText = item.description || '';
+        document.getElementById('modalPrice').innerText = `₦${Number(item.price).toLocaleString()}`;
+        document.getElementById('modalAddBtn').onclick = () => { addToCart(item.name, item.price); closeModals(); };
+        document.getElementById('itemModal').style.display = 'flex';
+    }
+
+    // Filtering & Search
+    function filterMenu(category, btnElement) {
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        if(category === 'All') return renderMenu(menuData);
+        renderMenu(menuData.filter(i => i.category === category));
+    }
+
+    function searchMenu() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = menuData.filter(i => i.name.toLowerCase().includes(query) || (i.description && i.description.toLowerCase().includes(query)));
+        renderMenu(filtered);
+    }
+
+    // Cart Logic
+    function addToCart(name, price) {
+        cart.push({ name, price });
+        updateCart();
+        
+        // Pop animation on cart icon
+        const badge = document.getElementById('cartCount');
+        badge.style.transform = 'scale(1.5)';
+        setTimeout(() => badge.style.transform = 'scale(1)', 200);
+    }
+
+    function updateCart() {
+        document.getElementById('cartCount').innerText = cart.length;
+        const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
+        document.getElementById('cartTotal').innerText = `₦${total.toLocaleString()}`;
+        
+        document.getElementById('cartList').innerHTML = cart.map((item, index) => `
+            <div class="cart-item">
+                <span style="font-weight:600; font-size:14px;">${item.name}</span>
+                <span>₦${Number(item.price).toLocaleString()} <i class="fas fa-trash" style="color:red; margin-left:10px; cursor:pointer;" onclick="removeFromCart(${index})"></i></span>
+            </div>
+        `).join('');
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    // Modals
+    function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+    // WhatsApp Checkout
+    function sendOrder() {
+        const table = document.getElementById('tableNum').value;
+        if(cart.length === 0) return alert("Your order is empty!");
+        if(!table) return alert("Please select a Table Number or Takeaway!");
+
+        let text = `👑 *NEW KINGZWAY ORDER*\n*Location:* ${table}\n\n`;
+        cart.forEach(item => text += `🍽️ ${item.name} - ₦${Number(item.price).toLocaleString()}\n`);
+        
+        const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
+        text += `\n*GRAND TOTAL: ₦${total.toLocaleString()}*`;
+
+        const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+    }
+
+    // Admin Logic
+    function openAdmin() {
+        const pin = prompt("Enter Manager PIN:");
+        if(pin === "King2026") {
+            document.querySelector('.hero').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            document.querySelector('.menu-container').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            window.scrollTo(0,0);
+        } else {
+            alert("Incorrect PIN!");
+        }
+    }
+
+    // Cloudinary Widget
+    const myWidget = cloudinary.createUploadWidget({
+        cloudName: CLOUD_NAME, 
+        uploadPreset: UPLOAD_PRESET
+    }, (error, result) => {
+        if (!error && result && result.event === "success") {
+            tempImgUrl = result.info.secure_url;
+            document.getElementById('uploadWidget').innerHTML = "✅ Photo Attached!";
+            document.getElementById('uploadWidget').style.background = "#25D366";
+            document.getElementById('uploadWidget').style.color = "white";
+        }
+    });
+
+    document.getElementById("uploadWidget").addEventListener("click", () => myWidget.open(), false);
+
+    // Save to SheetDB
+    async function saveItem() {
+        const name = document.getElementById('aName').value;
+        const price = document.getElementById('aPrice').value;
+        const desc = document.getElementById('aDesc').value;
+        const cat = document.getElementById('aCat').value;
+
+        if(!name || !price || !tempImgUrl) return alert("Please add a photo, name, and price!");
+
+        document.querySelector('.checkout-btn').innerText = "Saving to Menu...";
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: [{ name, price, description: desc, category: cat, image: tempImgUrl }] })
+            });
+            alert("Dish added successfully!");
+            location.reload(); // Refresh to see new item
+        } catch(e) {
+            alert("Error saving item.");
+        }
+    }
+
+    // Init
+    fetchMenu();
+</script>
+
+</body>
+</html>
